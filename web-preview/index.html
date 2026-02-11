@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gnome Alone Preview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Outfit:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --dark-green: #1B3022;
+            --moss-green: #395144;
+            --gold: #D4AF37;
+            --light: #ECF0F1;
+            --alert: #8B0000;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-green);
+            color: var(--light);
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        header h1 {
+            color: var(--gold);
+            margin: 0;
+            letter-spacing: 4px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        #header-logo {
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        #wayfinder {
+            text-align: center;
+            transition: opacity 0.3s;
+        }
+
+        .gnome-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 30px 0;
+        }
+
+        #gnome {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.1s ease-out;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+        }
+
+        .where-is-home {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            border: 1px solid var(--gold);
+            display: none;
+        }
+
+        #guardian {
+            display: none;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 64px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .btn {
+            background-color: var(--gold);
+            color: black;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.2s, background-color 0.2s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background-color: #f1c40f;
+        }
+
+        .btn-secondary {
+            background-color: var(--moss-green);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+        }
+
+        nav {
+            background-color: var(--moss-green);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            border-top: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        nav-item {
+            text-align: center;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+        }
+
+        nav-item.active {
+            color: var(--gold);
+        }
+
+        nav-item i {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .info-pill {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="logo.png" alt="Gnome Alone Logo" id="header-logo" style="height: 60px; margin-bottom: 10px;">
+        </div>
+        <h1 id="screen-title">WAYFINDER</h1>
+    </header>
+
+    <main>
+        <div id="wayfinder">
+            <div class="info-pill" id="status-pill">NO SPOT SAVED</div>
+            <div class="gnome-container">
+                <img src="gnome.png" id="gnome" style="filter: opacity(0.3) grayscale(1);">
+                <div class="where-is-home" id="home-bubble">Where is Home?</div>
+            </div>
+            <div id="dist-text" style="display:none; margin-bottom: 20px; font-weight: bold; color: var(--gold);">0.42
+                km to Home</div>
+            <button class="btn" id="mark-btn" onclick="markSpot()">Mark My Spot</button>
+        </div>
+
+        <div id="guardian">
+            <p>Your Silent Forest Watcher</p>
+            <div class="timer-display" id="timer">04:00:00</div>
+            <button class="btn" id="guardian-btn" onclick="toggleGuardian()">Activate Safety Timer</button>
+            <div id="guardian-active" style="display:none">
+                <button class="btn" style="background-color: #27ae60; color: white;" onclick="checkIn()">I Am Safe
+                    (Check-In)</button>
+                <br>
+                <button class="btn btn-secondary">Extend Timer</button>
+            </div>
+        </div>
+    </main>
+
+    <nav>
+        <div class="nav-item active" onclick="showScreen('wayfinder')">Wayfinder</div>
+        <div class="nav-item" onclick="showScreen('chronicler')">Chronicler</div>
+        <div class="nav-item" onclick="showScreen('vault')">Vault</div>
+        <div class="nav-item" onclick="showScreen('medic')">Medic</div>
+        <div class="nav-item" onclick="showScreen('guardian')">Guardian</div>
+    </nav>
+
+    <script>
+        let isSpotSaved = false;
+        let isGuardianActive = false;
+        let rotation = 0;
+        let timerInterval;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('main > div').forEach(div => div.style.display = 'none');
+            const screen = document.getElementById(screenId);
+            if (screen) screen.style.display = 'block';
+
+            document.getElementById('screen-title').innerText = screenId.toUpperCase();
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.innerText.toLowerCase() === screenId) item.classList.add('active');
+            });
+        }
+
+        function markSpot() {
+            isSpotSaved = true;
+            const gnome = document.getElementById('gnome');
+            gnome.style.filter = 'drop-shadow(0 0 20px rgba(212, 175, 55, 0.4))';
+            document.getElementById('status-pill').innerText = 'WAYFINDER ACTIVE';
+            document.getElementById('status-pill').style.color = '#D4AF37';
+            document.getElementById('mark-btn').innerText = 'Update Home Spot';
+            document.getElementById('dist-text').style.display = 'block';
+
+            // Start rotating gnome mock
+            setInterval(() => {
+                rotation += (Math.random() - 0.5) * 5;
+                gnome.style.transform = `rotate(${rotation}deg)`;
+            }, 100);
+        }
+
+        function toggleGuardian() {
+            isGuardianActive = true;
+            document.getElementById('guardian-btn').style.display = 'none';
+            document.getElementById('guardian-active').style.display = 'block';
+            startTimer();
+        }
+
+        function checkIn() {
+            isGuardianActive = false;
+            clearInterval(timerInterval);
+            document.getElementById('guardian-btn').style.display = 'inline-block';
+            document.getElementById('guardian-active').style.display = 'none';
+            document.getElementById('timer').innerText = '04:00:00';
+            alert('Safe return confirmed! Alerts cancelled.');
+        }
+
+        function startTimer() {
+            let totalSeconds = 4 * 60 * 60;
+            updateDisplay(totalSeconds);
+            timerInterval = setInterval(() => {
+                totalSeconds--;
+                updateDisplay(totalSeconds);
+                if (totalSeconds <= 0) clearInterval(timerInterval);
+            }, 1000);
+        }
+
+        function updateDisplay(s) {
+            const h = Math.floor(s / 3600).toString().padStart(2, '0');
+            const m = Math.floor((s % 3600) / 60).toString().padStart(2, '0');
+            const sec = (s % 60).toString().padStart(2, '0');
+            document.getElementById('timer').innerText = `${h}:${m}:${sec}`;
+        }
+    </script>
+</body>
+
+</html>
